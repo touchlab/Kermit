@@ -48,7 +48,7 @@ Logger.w(tag = "ATag") { "A Log Message" }
 
 :::info
 
-You *can* use `MessageStringFormatter` to implement custom message strings. Maybe, say, add a special date format to each line. However, Kermit uses them to manage Severity and Tag for systems that don't natively support those constructs. Note: the Android `LogcatWriter` does not currently use a `MessageStringFormatter`. You would need to create a custom implementation to support that.
+You *can* use `MessageStringFormatter` to implement custom message strings. Maybe, say, add a special date format to each line. However, Kermit uses them to manage Severity and Tag for systems that don't natively support those constructs. Note: the Android `LogcatWriter` passes `null` severity and tag to its `MessageStringFormatter`, because Logcat carries both natively, and hands the `Throwable` to Logcat directly (see [Throwables](#throwables)).
 
 :::
 
