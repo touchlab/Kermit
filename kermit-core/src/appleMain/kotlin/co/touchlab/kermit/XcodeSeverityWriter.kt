@@ -12,7 +12,9 @@ package co.touchlab.kermit
 
 /**
  * Development-focused LogWriter. Will write a colored emoji according to Severity. The Throwable stack trace is written
- * to OSLog in the same entry as the message, so very long stack traces may be truncated by OSLog.
+ * to OSLog in the same entry as the message, so very long stack traces may be truncated by OSLog (roughly 1 KB per entry).
+ * To shorten or omit the stack trace, pass a [MessageStringFormatter] that overrides
+ * [MessageStringFormatter.formatThrowable], or [NoThrowableFormatter].
  */
 open class XcodeSeverityWriter(private val messageStringFormatter: MessageStringFormatter = DefaultFormatter) :
     OSLogWriter(messageStringFormatter) {

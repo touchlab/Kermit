@@ -8,7 +8,7 @@ There are three `LogWriter` implementations for iOS.
 
 ## XcodeSeverityWriter
 
-This is the default `LogWriter`. It is designed for local development. Each severity is represented with an emoji. `Throwable` stack traces are written to OSLog in the same entry as the message, so they never interleave with other logs. Very long stack traces may be trimmed by OSLog.
+This is the default `LogWriter`. It is designed for local development. Each severity is represented with an emoji. `Throwable` stack traces are written to OSLog in the same entry as the message, so they never interleave with other logs. Very long stack traces may be trimmed by OSLog (see [Long stack traces](#long-stack-traces)).
 
 ```shell
 2023-03-05 08:48:03.864138-0500 KermitSampleIOS[58575:7607179] 🟢 Try a log
@@ -27,6 +27,14 @@ In addition to the `MessageStringFormatter`, `OSLogWriter` takes in three option
 * `subsystem` - An identifier string that's passed directly into the OSLog constructor. (See more [here](https://developer.apple.com/documentation/os/oslog/2320726-init)).
 * `category` - A category within the subsystem that's passed directly into the OSLog constructor. (See more [here](https://developer.apple.com/documentation/os/oslog/2320726-init)).
 * `publicLogging` - When true `OSLog` enforces logs to be public (See documentation [here](https://developer.apple.com/documentation/os/logging/generating_log_messages_from_your_code#3665948)). 
+
+## Long stack traces
+
+OSLog truncates long log entries (roughly 1 KB per entry). This is a limit of OSLog itself, similar to Logcat's limit on Android. Because `OSLogWriter` and `XcodeSeverityWriter` write the message and its stack trace as one entry, a long stack trace may be cut off.
+
+Wrapping the writer with `.chunked()` does not help here: it splits the message, but the stack trace is appended to each chunk by the `MessageStringFormatter`. If you need the full stack trace:
+* Pass a `MessageStringFormatter` that overrides `formatThrowable` to write a shorter trace (for example, only the first frames).
+* Use `NoThrowableFormatter` and send the `Throwable` to a crash reporter, such as the [Crashlytics](crashreporting/CRASHLYTICS.md) or [Bugsnag](crashreporting/BUGSNAG.md) writers.
 
 ## NSLogWriter
 

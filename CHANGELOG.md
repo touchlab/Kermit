@@ -3,11 +3,12 @@
 ## [Unreleased]
 ### Changed
 - Log writers now write the message and its `Throwable` stack trace as a single entry, so they can't be interleaved with other logs. Applies to `OSLogWriter`, `XcodeSeverityWriter`, `NSLogWriter`, `SystemWriter`, `ConsoleWriter`, `CommonWriter` and `RollingFileLogWriter`: [Issue](https://github.com/touchlab/Kermit/issues/490)
-- `XcodeSeverityWriter` now writes stack traces to OSLog instead of `println`
+- `XcodeSeverityWriter` now writes stack traces to OSLog instead of `println`. OSLog may truncate very long stack traces
+- `CommonWriter` now writes stack traces to stdout with the message, instead of stderr via `printStackTrace()`
 - `ConsoleWriter` separates the message and stack trace with a newline instead of a space
 - `ChunkedLogWriter` passes the `Throwable` only with the last chunk, so the stack trace is written once instead of once per chunk
 - Added `MessageStringFormatter.formatMessage(severity, tag, message, throwable)` and `MessageStringFormatter.formatThrowable`, so formatters can customize how throwables are written: [Issue](https://github.com/touchlab/Kermit/issues/471)
-- Added `NoThrowableFormatter`, which omits stack traces from the formatted message
+- Added `NoThrowableFormatter`, which omits stack traces from the formatted message. `formatThrowable` and `NoThrowableFormatter` don't apply to `LogcatWriter`, `CrashlyticsLogWriter` or `BugsnagLogWriter`, which pass the throwable to their native APIs
 - Added protected `RollingFileLogWriter.bufferLog`, so subclasses can write entries with a custom format. It prepends the timestamp when `prependTimestamp` is enabled: [Issue](https://github.com/touchlab/Kermit/issues/471)
 ### Deprecated
 - `MessageStringFormatter.formatMessage(severity, tag, message)`. Existing overrides are still used, and the throwable is appended after them

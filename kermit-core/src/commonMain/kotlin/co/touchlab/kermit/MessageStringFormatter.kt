@@ -24,6 +24,9 @@ interface MessageStringFormatter {
     /**
      * Formats the [Throwable] attached to a log call. The result is appended to the formatted message on a new line, so the
      * message and its stack trace are written as a single log entry. Return an empty string to omit the throwable.
+     *
+     * Writers that hand the throwable to a native API instead (`LogcatWriter`, and the Crashlytics and Bugsnag writers,
+     * which report it to their services) pass `null` as the throwable, so this function is not used by them.
      */
     fun formatThrowable(throwable: Throwable) = throwable.stackTraceToString()
 
@@ -111,6 +114,9 @@ object SimpleFormatter : MessageStringFormatter {
 
 /**
  * Same output as [DefaultFormatter], but never includes the [Throwable]'s stack trace in the formatted message.
+ *
+ * Has no effect on writers that hand the throwable to a native API (`LogcatWriter`, Crashlytics, Bugsnag); see
+ * [MessageStringFormatter.formatThrowable].
  */
 object NoThrowableFormatter : MessageStringFormatter {
     override fun formatThrowable(throwable: Throwable): String = ""

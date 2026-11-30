@@ -68,6 +68,18 @@ Tags are really an Android convention. Other platforms can feel cluttered with t
 
 This formatter skips tags and severity. It just prints the message.
 
+### `NoThrowableFormatter`
+
+Same output as `DefaultFormatter`, but never includes the `Throwable` stack trace in the message.
+
+## Throwables
+
+When a log call includes a `Throwable`, the formatter appends its stack trace to the message on a new line, so the message and the stack trace are written as a single log entry. Override `formatThrowable` to change how the `Throwable` is written, or return an empty string to omit it.
+
+Some writers hand the `Throwable` to their native API instead, so `formatThrowable` and `NoThrowableFormatter` have no effect on them:
+* `LogcatWriter` (Android) passes it to `Log.e(tag, message, throwable)` and the other `Log` functions.
+* The [Crashlytics](../crashreporting/CRASHLYTICS.md) and [Bugsnag](../crashreporting/BUGSNAG.md) writers report it to their services as a handled exception.
+
 ## Configuration
 
 To simplify setting platform `LogWriter` instances, you can pass a `MessageStringFormatter` to `platformLogWriter`.
