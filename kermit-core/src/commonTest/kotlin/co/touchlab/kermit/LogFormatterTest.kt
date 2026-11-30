@@ -35,6 +35,13 @@ class LogFormatterTest {
     }
 
     @Test
+    @Suppress("DEPRECATION")
+    fun simpleFormatLegacyOverload() {
+        assertEquals("Hello", SimpleFormatter.formatMessage(Severity.Warn, Tag("ATag"), Message("Hello")))
+        assertEquals("Hello", SimpleFormatter.formatMessage(null, null, Message("Hello")))
+    }
+
+    @Test
     fun skipSeverity() {
         assertEquals("(ATag) Hello", DefaultFormatter.formatMessage(null, Tag("ATag"), Message("Hello"), null))
     }

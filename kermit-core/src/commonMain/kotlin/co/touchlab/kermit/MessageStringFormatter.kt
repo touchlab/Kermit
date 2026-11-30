@@ -98,6 +98,13 @@ object NoTagFormatter : MessageStringFormatter {
  */
 object SimpleFormatter : MessageStringFormatter {
     override fun formatTag(tag: Tag): String = ""
+
+    @Deprecated(
+        "Override or call the formatMessage overload that takes a Throwable, so the message and the throwable are formatted " +
+            "as a single entry. This overload will be removed in a future release.",
+    )
+    override fun formatMessage(severity: Severity?, tag: Tag?, message: Message): String = message.message
+
     override fun formatMessage(severity: Severity?, tag: Tag?, message: Message, throwable: Throwable?): String =
         super.formatMessage(null, null, message, throwable)
 }
