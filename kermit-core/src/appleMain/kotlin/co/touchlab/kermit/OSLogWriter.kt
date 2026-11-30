@@ -75,7 +75,6 @@ open class OSLogWriter internal constructor(
     @Deprecated(
         "The throwable is now included in the formatted message. Override callLog(severity, message) instead. " +
             "This overload will be removed in a future release.",
-        ReplaceWith("callLog(severity, message)"),
     )
     open fun callLog(severity: Severity, message: String, throwable: Throwable?) {
         callLog(severity, message)
@@ -96,7 +95,6 @@ open class OSLogWriter internal constructor(
     @Deprecated(
         "No longer called by OSLogWriter. Override formatMessage(severity, tag, message, throwable) instead. " +
             "This overload will be removed in a future release.",
-        ReplaceWith("formatMessage(severity, tag, message, null)"),
     )
     open fun formatMessage(severity: Severity, tag: Tag, message: Message): String =
         messageStringFormatter.formatMessage(null, tag, message, null)

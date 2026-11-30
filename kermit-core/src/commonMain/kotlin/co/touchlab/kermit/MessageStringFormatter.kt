@@ -30,7 +30,6 @@ interface MessageStringFormatter {
     @Deprecated(
         "Override or call the formatMessage overload that takes a Throwable, so the message and the throwable are formatted " +
             "as a single entry. This overload will be removed in a future release.",
-        ReplaceWith("formatMessage(severity, tag, message, null)"),
     )
     fun formatMessage(severity: Severity?, tag: Tag?, message: Message): String {
         // Optimize for Android
