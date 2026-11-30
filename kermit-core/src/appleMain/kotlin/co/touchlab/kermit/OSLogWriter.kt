@@ -68,6 +68,14 @@ open class OSLogWriter internal constructor(
         darwinLogger.log(osLogSeverity, message)
     }
 
+    /**
+     * Formats a log entry: the result of the legacy `formatMessage(severity, tag, message)`, followed by
+     * [MessageStringFormatter.formatThrowable] on a new line when a [throwable] is present.
+     *
+     * The [MessageStringFormatter] is called without the throwable, so on this writer only
+     * [MessageStringFormatter.formatThrowable] customizes how the throwable is written. A formatter that overrides
+     * `formatMessage(severity, tag, message, throwable)` to place the throwable differently is not used for it here.
+     */
     open fun formatMessage(severity: Severity, tag: Tag, message: Message, throwable: Throwable?): String {
         // Delegates to the legacy overload so subclasses that only override it keep working.
         @Suppress("DEPRECATION")
