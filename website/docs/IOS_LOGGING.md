@@ -36,7 +36,7 @@ In addition to the `MessageStringFormatter`, `OSLogWriter` takes in three option
 
 OSLog truncates long log entries (roughly 1 KB per entry). This is a limit of OSLog itself, similar to Logcat's limit on Android. Because `OSLogWriter` and `XcodeSeverityWriter` write the message and its stack trace as one entry, a long stack trace may be cut off.
 
-Wrapping the writer with `.chunked()` does not help here: it splits the message, but the stack trace is appended to each chunk by the `MessageStringFormatter`. If you need the full stack trace:
+Wrapping the writer with `.chunked()` does not help here: it splits the message, but the stack trace is appended to the last chunk as a whole and is not split itself. If you need the full stack trace:
 * Pass a `MessageStringFormatter` that overrides `formatThrowable` to write a shorter trace (for example, only the first frames).
 * Use `NoThrowableFormatter` and send the `Throwable` to a crash reporter, such as the [Crashlytics](crashreporting/CRASHLYTICS.md) or [Bugsnag](crashreporting/BUGSNAG.md) writers.
 
