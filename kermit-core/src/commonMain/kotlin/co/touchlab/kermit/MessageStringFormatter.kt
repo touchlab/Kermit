@@ -58,6 +58,9 @@ interface MessageStringFormatter {
     /**
      * Formats a log entry. By default, this is the severity, tag, and message, followed by [formatThrowable] on a new line
      * when a [throwable] is present.
+     *
+     * Log writers should call this overload. Formatters that only override it are not used by writers that still call
+     * the deprecated overload without a throwable.
      */
     fun formatMessage(severity: Severity?, tag: Tag?, message: Message, throwable: Throwable?): String {
         // Delegates to the legacy overload so formatters that only override it keep working.
