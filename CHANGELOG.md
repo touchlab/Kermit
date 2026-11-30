@@ -12,7 +12,7 @@
 - Added protected `RollingFileLogWriter.bufferLog`, so subclasses can write entries with a custom format. It prepends the timestamp when `prependTimestamp` is enabled: [Issue](https://github.com/touchlab/Kermit/issues/471)
 ### Deprecated
 - `MessageStringFormatter.formatMessage(severity, tag, message)`. Existing overrides are still used, and the throwable is appended after them
-- `OSLogWriter.callLog(severity, message, throwable)`, `OSLogWriter.logThrowable` and `OSLogWriter.formatMessage(severity, tag, message)`. Existing `callLog` and `formatMessage` overrides are still used. `OSLogWriter` no longer calls `logThrowable`
+- `OSLogWriter.callLog(severity, message, throwable)`, `OSLogWriter.logThrowable` and `OSLogWriter.formatMessage(severity, tag, message)`. Existing `callLog` and `formatMessage` overrides are still used, but `callLog(severity, message, throwable)` now always receives a `null` throwable. `OSLogWriter` no longer calls `logThrowable`; see the migration note in the iOS logging docs
 
 ## [2.2.1] - 2026-12-08
 ### Changed

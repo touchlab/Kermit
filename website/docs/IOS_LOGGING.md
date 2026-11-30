@@ -23,6 +23,10 @@ This is the default `LogWriter`. It is designed for local development. Each seve
 
 This is the parent class of `XcodeSeverityWriter`. There is no emoji added for severity. The message and its `Throwable` are sent to OSLog as a single entry. Long stack traces may be trimmed by OSLog. To change how the `Throwable` is written, pass a `MessageStringFormatter` that overrides `formatThrowable` (or use `NoThrowableFormatter` to omit it). `OSLogWriter` calls the formatter without the `Throwable` and appends `formatThrowable` itself, so a formatter that overrides `formatMessage(severity, tag, message, throwable)` to place the `Throwable` differently is not used for it here.
 
+### Migrating from `logThrowable`
+
+`OSLogWriter` no longer calls `logThrowable`, and the deprecated `callLog(severity, message, throwable)` now always receives a `null` throwable, because the stack trace is already part of the message. If you overrode `logThrowable` to write the stack trace yourself (for example, one OSLog entry per line), override `log` instead: format the message with `NoThrowableFormatter` and call `callLog(severity, message)` once for the message and once for each part of the stack trace.
+
 In addition to the `MessageStringFormatter`, `OSLogWriter` takes in three optional parameters specific to OSLog calls:
 * `subsystem` - An identifier string that's passed directly into the OSLog constructor. (See more [here](https://developer.apple.com/documentation/os/oslog/2320726-init)).
 * `category` - A category within the subsystem that's passed directly into the OSLog constructor. (See more [here](https://developer.apple.com/documentation/os/oslog/2320726-init)).
