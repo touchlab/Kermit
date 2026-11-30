@@ -68,8 +68,17 @@ open class OSLogWriter internal constructor(
         darwinLogger.log(osLogSeverity, message)
     }
 
-    open fun formatMessage(severity: Severity, tag: Tag, message: Message, throwable: Throwable?): String =
-        messageStringFormatter.formatMessage(null, tag, message, throwable)
+    open fun formatMessage(severity: Severity, tag: Tag, message: Message, throwable: Throwable?): String {
+        // Delegates to the legacy overload so subclasses that only override it keep working.
+        @Suppress("DEPRECATION")
+        val formattedMessage = formatMessage(severity, tag, message)
+        if (throwable == null) return formattedMessage
+
+        val formattedThrowable = messageStringFormatter.formatThrowable(throwable)
+        if (formattedThrowable.isEmpty()) return formattedMessage
+
+        return "$formattedMessage\n$formattedThrowable"
+    }
 
     // Added to do some testing on log format. https://github.com/touchlab/Kermit/issues/243
     @Deprecated(
@@ -93,8 +102,8 @@ open class OSLogWriter internal constructor(
     }
 
     @Deprecated(
-        "No longer called by OSLogWriter. Override formatMessage(severity, tag, message, throwable) instead. " +
-            "This overload will be removed in a future release.",
+        "Override formatMessage(severity, tag, message, throwable) instead. Existing overrides are still used, and the " +
+            "throwable is appended after them. This overload will be removed in a future release.",
     )
     open fun formatMessage(severity: Severity, tag: Tag, message: Message): String =
         messageStringFormatter.formatMessage(null, tag, message, null)

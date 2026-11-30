@@ -10,7 +10,7 @@
 - Added protected `RollingFileLogWriter.bufferLog`, so subclasses can write entries with a custom format: [Issue](https://github.com/touchlab/Kermit/issues/471)
 ### Deprecated
 - `MessageStringFormatter.formatMessage(severity, tag, message)`. Existing overrides are still used, and the throwable is appended after them
-- `OSLogWriter.callLog(severity, message, throwable)`, `OSLogWriter.logThrowable` and `OSLogWriter.formatMessage(severity, tag, message)`. `OSLogWriter` no longer calls `logThrowable` or the 3-argument `formatMessage`
+- `OSLogWriter.callLog(severity, message, throwable)`, `OSLogWriter.logThrowable` and `OSLogWriter.formatMessage(severity, tag, message)`. Existing `callLog` and `formatMessage` overrides are still used. `OSLogWriter` no longer calls `logThrowable`
 
 ## [2.2.1] - 2026-12-08
 ### Changed

@@ -49,6 +49,19 @@ class OSLogWriterTest {
         assertEquals(listOf("(ATag) Hello"), calls)
         assertEquals(1, collector.logs.size)
     }
+
+    @Test
+    fun legacyFormatMessageOverrideIsStillUsed() {
+        val collector = DarwinLoggerCollector()
+        val osLogWriter = object : OSLogWriter(DefaultFormatter, collector) {
+            @Deprecated("Testing the legacy overload")
+            override fun formatMessage(severity: Severity, tag: Tag, message: Message): String = "legacy ${message.message}"
+        }
+        val throwable = RuntimeException("Boom")
+        osLogWriter.log(Severity.Error, "Hello", "ATag", throwable)
+        assertEquals(1, collector.logs.size)
+        assertEquals("legacy Hello\n${throwable.stackTraceToString()}", collector.logs[0].message)
+    }
 }
 
 class DarwinLoggerCollector : DarwinLogger {
