@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 ### Changed
-- Log writers now write the message and its `Throwable` stack trace as a single entry, so they can't be interleaved with other logs. Applies to `OSLogWriter`, `XcodeSeverityWriter`, `NSLogWriter`, `SystemWriter`, `ConsoleWriter`, `CommonWriter` and `RollingFileLogWriter`: [Issue](https://github.com/touchlab/Kermit/issues/490)
+- Log writers now write the message and its `Throwable` stack trace as a single entry, so they can't be interleaved with other logs. Applies to `OSLogWriter`, `XcodeSeverityWriter`, `NSLogWriter`, `SystemWriter`, `ConsoleWriter`, `CommonWriter`, `AndroidNativeLogWriter` and `RollingFileLogWriter`: [Issue](https://github.com/touchlab/Kermit/issues/490)
 - `XcodeSeverityWriter` now writes stack traces to OSLog instead of `println`. OSLog may truncate very long stack traces
 - `CommonWriter` now writes stack traces to stdout with the message, instead of stderr via `printStackTrace()`
 - `ConsoleWriter` separates the message and stack trace with a newline instead of a space

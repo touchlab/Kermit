@@ -30,9 +30,8 @@ class AndroidNativeLogWriter : LogWriter() {
     }
 
     override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
-        __android_log_print(getSeverity(severity).toInt(), tag, message)
-        throwable?.let {
-            __android_log_print(getSeverity(severity).toInt(), tag, it.stackTraceToString())
-        }
+        // The message and the stack trace are written as a single entry, so they can't be interleaved with other logs.
+        val entry = if (throwable == null) message else "$message\n${throwable.stackTraceToString()}"
+        __android_log_print(getSeverity(severity).toInt(), tag, entry)
     }
 }
