@@ -7,7 +7,7 @@
 - `ConsoleWriter` separates the message and stack trace with a newline instead of a space
 - Added `MessageStringFormatter.formatMessage(severity, tag, message, throwable)` and `MessageStringFormatter.formatThrowable`, so formatters can customize how throwables are written: [Issue](https://github.com/touchlab/Kermit/issues/471)
 - Added `NoThrowableFormatter`, which omits stack traces from the formatted message
-- Added protected `RollingFileLogWriter.bufferLog`, so subclasses can write entries with a custom format: [Issue](https://github.com/touchlab/Kermit/issues/471)
+- Added protected `RollingFileLogWriter.bufferLog`, so subclasses can write entries with a custom format. It prepends the timestamp when `prependTimestamp` is enabled: [Issue](https://github.com/touchlab/Kermit/issues/471)
 ### Deprecated
 - `MessageStringFormatter.formatMessage(severity, tag, message)`. Existing overrides are still used, and the throwable is appended after them
 - `OSLogWriter.callLog(severity, message, throwable)`, `OSLogWriter.logThrowable` and `OSLogWriter.formatMessage(severity, tag, message)`. Existing `callLog` and `formatMessage` overrides are still used. `OSLogWriter` no longer calls `logThrowable`

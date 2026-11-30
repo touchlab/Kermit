@@ -241,4 +241,25 @@ class RollingFileLogWriterTest {
             deleteRecursively(dir)
         }
     }
+
+    @Test
+    fun bufferLogPrependsTimestampForSubclasses() = runBlocking {
+        val dir = createTempDir()
+        try {
+            val writer = object : RollingFileLogWriter(
+                config = RollingFileLogWriterConfig(logFileName = "test", logFilePath = dir, prependTimestamp = true),
+                clock = fixedClock,
+            ) {
+                override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
+                    bufferLog("custom $message")
+                }
+            }
+            writer.log(Severity.Info, "Hello", "Tag", null)
+            waitForWrite()
+
+            assertEquals("1970-01-01T00:00:00Z custom Hello\n", readFileText(Path(dir, "test.log")))
+        } finally {
+            deleteRecursively(dir)
+        }
+    }
 }

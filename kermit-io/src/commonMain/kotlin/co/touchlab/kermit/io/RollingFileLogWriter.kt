@@ -122,22 +122,23 @@ open class RollingFileLogWriter(
     }
 
     override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) {
+        bufferLog(formatMessage(severity, Tag(tag), Message(message), throwable))
+    }
+
+    /**
+     * Queues an already formatted log entry to be written to the log file, prefixed with a timestamp when
+     * [RollingFileLogWriterConfig.prependTimestamp] is enabled and followed by a newline. Subclasses can use this to write
+     * entries with a custom format. Blocks only when the internal buffer is full, see [RollingFileLogWriter].
+     */
+    protected fun bufferLog(message: String) {
         val log = buildString {
             if (config.prependTimestamp) {
                 append(clock.now().format(DateTimeComponents.Formats.ISO_DATE_TIME_OFFSET))
                 append(" ")
             }
-            append(formatMessage(severity, Tag(tag), Message(message), throwable))
+            appendLine(message)
         }
-        bufferLog(log)
-    }
-
-    /**
-     * Queues an already formatted log entry to be written to the log file, followed by a newline. Subclasses can use this
-     * to write entries with a custom format. Blocks only when the internal buffer is full, see [RollingFileLogWriter].
-     */
-    protected fun bufferLog(message: String) {
-        loggingChannel.sendBlockingUnlessInterrupted(Buffer().apply { writeString("$message\n") })
+        loggingChannel.sendBlockingUnlessInterrupted(Buffer().apply { writeString(log) })
     }
 
     private fun formatMessage(severity: Severity, tag: Tag?, message: Message, throwable: Throwable?): String =
