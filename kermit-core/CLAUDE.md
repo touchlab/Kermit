@@ -15,7 +15,7 @@ Artifact: `co.touchlab:kermit-core`. Android namespace `co.touchlab.kermit.core`
 - `MutableLoggerConfig.kt` — mutable config interface + `expect fun mutableLoggerConfigInit(logWriters: List<LogWriter>)`. Comments there explain the perf cost of mutable cross-thread state.
 - `MessageStringFormatter.kt` — pluggable formatting interface, `@JvmInline value class Tag` / `Message`, singletons `DefaultFormatter`, `NoTagFormatter`, `SimpleFormatter`. Platform writers pass `null` severity/tag when the native log API already carries them (Logcat, OSLog, console).
 - `CommonWriter.kt` — `println`-based writer, the universal fallback.
-- `ChunkedLogWriter.kt` — decorator splitting long messages (newline-boundary-aware, tailrec) + `LogWriter.chunked()` extension. Default max 4000 chars (Logcat's limit).
+- `ChunkedLogWriter.kt` — decorator splitting long messages (newline-boundary-aware, tailrec; the throwable is passed only with the last chunk) + `LogWriter.chunked()` extension. Default max 4000 chars (Logcat's limit).
 - `PlatformLogWriter.kt` — `expect fun platformLogWriter(messageStringFormatter = DefaultFormatter): LogWriter`.
 - `ExperimentalKermitApi.kt` — `@RequiresOptIn` annotation gating experimental API.
 

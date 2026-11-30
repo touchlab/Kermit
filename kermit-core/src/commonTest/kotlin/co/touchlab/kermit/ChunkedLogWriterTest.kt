@@ -79,4 +79,14 @@ class ChunkedLogWriterTest {
             assertEquals(null, throwable)
         }
     }
+
+    @Test
+    fun throwableOnlyOnLastChunk() {
+        val throwable = RuntimeException("Boom")
+        testObject.log(Severity.Error, "test test test test", "my-tag", throwable)
+
+        assertEquals(2, testLogWriter.logs.size)
+        assertEquals(null, testLogWriter.logs[0].throwable)
+        assertSame(throwable, testLogWriter.logs[1].throwable)
+    }
 }

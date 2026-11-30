@@ -30,8 +30,8 @@ class ChunkedLogWriter(internal val wrapped: LogWriter, private val maxMessageLe
                 }
             }
 
-            // Log the substring.
-            wrapped.log(severity, msgSubstring, tag, throwable)
+            // Log the substring. The throwable is only passed with the last chunk, so it is written once.
+            wrapped.log(severity, msgSubstring, tag, null)
 
             // Recursively log the remainder.
             chunkedLog(severity, message.substring(msgSubstringEndIndex), tag, throwable)
