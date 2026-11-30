@@ -62,6 +62,35 @@ class OSLogWriterTest {
         assertEquals(1, collector.logs.size)
         assertEquals("legacy Hello\n${throwable.stackTraceToString()}", collector.logs[0].message)
     }
+
+    @Test
+    fun xcodeSeverityWriterLogsEmojiMessageAndThrowableInSameEntry() {
+        val entries = mutableListOf<String>()
+        val writer = object : XcodeSeverityWriter() {
+            override fun callLog(severity: Severity, message: String) {
+                entries.add(message)
+            }
+        }
+        val throwable = RuntimeException("Boom")
+        writer.log(Severity.Error, "Hello", "ATag", throwable)
+        assertEquals(listOf("🔴 (ATag) Hello\n${throwable.stackTraceToString()}"), entries)
+    }
+
+    @Test
+    fun xcodeSeverityWriterLegacyFormatMessageOverrideIsStillUsed() {
+        val entries = mutableListOf<String>()
+        val writer = object : XcodeSeverityWriter() {
+            @Deprecated("Testing the legacy overload")
+            override fun formatMessage(severity: Severity, tag: Tag, message: Message): String = "legacy ${message.message}"
+
+            override fun callLog(severity: Severity, message: String) {
+                entries.add(message)
+            }
+        }
+        val throwable = RuntimeException("Boom")
+        writer.log(Severity.Error, "Hello", "ATag", throwable)
+        assertEquals(listOf("legacy Hello\n${throwable.stackTraceToString()}"), entries)
+    }
 }
 
 class DarwinLoggerCollector : DarwinLogger {

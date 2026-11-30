@@ -18,8 +18,14 @@ package co.touchlab.kermit
  */
 open class XcodeSeverityWriter(private val messageStringFormatter: MessageStringFormatter = DefaultFormatter) :
     OSLogWriter(messageStringFormatter) {
-    override fun formatMessage(severity: Severity, tag: Tag, message: Message, throwable: Throwable?): String =
-        "${emojiPrefix(severity)} ${messageStringFormatter.formatMessage(null, tag, message, throwable)}"
+    // Overrides the legacy overload, like OSLogWriter subclasses written before the Throwable overload, so subclass
+    // overrides of either overload keep working. OSLogWriter appends the throwable to this result.
+    @Deprecated(
+        "Override formatMessage(severity, tag, message, throwable) instead. Existing overrides are still used, and the " +
+            "throwable is appended after them. This overload will be removed in a future release.",
+    )
+    override fun formatMessage(severity: Severity, tag: Tag, message: Message): String =
+        "${emojiPrefix(severity)} ${messageStringFormatter.formatMessage(null, tag, message, null)}"
 
     // If this looks familiar, yes, it came directly from Napier :) https://github.com/AAkira/Napier#darwinios-macos-watchos-tvosintelapple-silicon
     open fun emojiPrefix(severity: Severity): String = when (severity) {
