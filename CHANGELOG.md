@@ -1,5 +1,14 @@
 # Change Log
 
+## [2.2.1] - 2026-12-08
+### Changed
+- Added Kotlin 2.0+ support to the Gradle and IR compiler plugins (migrated to `CompilerPluginRegistrar` with K2 support, removed the obsolete `kermit-ir-plugin-native` module): [PR](https://github.com/touchlab/Kermit/pull/487), [Issue](https://github.com/touchlab/Kermit/issues/435)
+- Improved Karma config to avoid timeout errors on Kotlin/JS tests: [PR](https://github.com/touchlab/Kermit/pull/488)
+- No longer uploading the Dokka HTML to Maven Central: [PR](https://github.com/touchlab/Kermit/pull/494)
+- Added Coil to the samples and fixed the sample build: [PR](https://github.com/touchlab/Kermit/pull/489), [PR](https://github.com/touchlab/Kermit/pull/492)
+- Added website docs for the Coil extension: [PR](https://github.com/touchlab/Kermit/pull/491)
+- Added agent context docs (`CLAUDE.md`, `AGENT-USAGE.md`): [PR](https://github.com/touchlab/Kermit/pull/478)
+
 ## [2.2.0] - 2026-09-1 ([Milestone](https://github.com/touchlab/Kermit/milestone/5))
 ### Changed
 - Added `kermit-coil` extension for Coil3 support: [PR](https://github.com/touchlab/Kermit/pull/479)
