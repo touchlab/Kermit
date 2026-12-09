@@ -52,7 +52,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: touchlab/read-property@0.1
+      - uses: touchlab/read-property@0.2
         id: version-name
         with:
           file: ./gradle.properties
