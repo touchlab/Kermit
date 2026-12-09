@@ -52,11 +52,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: touchlab/read-property@0.2
+      - name: Read Version
         id: version-name
-        with:
-          file: ./gradle.properties
-          property: VERSION_NAME
+        run: |
+          version="$(sed -n 's/^VERSION_NAME=//p' gradle.properties | tr -d '[:space:]')"
+          if [ -z "$version" ]; then
+            echo "VERSION_NAME not found in gradle.properties" >&2
+            exit 1
+          fi
+          echo "Version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Create Release
         if: ${{ !contains(steps.version-name.outputs.propVal, 'SNAPSHOT') }}
