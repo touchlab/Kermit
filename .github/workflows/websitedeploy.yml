@@ -10,7 +10,7 @@ jobs:
 
       - uses: actions/setup-java@v2
         with:
-          distribution: "adopt"
+          distribution: "temurin"
           java-version: "17"
 
       - name: Validate Gradle Wrapper

@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: "adopt"
+          distribution: "temurin"
           java-version: "17"
 
       - name: Setup Gradle
@@ -64,11 +64,11 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Create Release
-        if: ${{ !contains(steps.version-name.outputs.propVal, 'SNAPSHOT') }}
+        if: ${{ !contains(steps.version-name.outputs.version, 'SNAPSHOT') }}
         run: gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version-name.outputs.propVal }}
+          VERSION: ${{ steps.version-name.outputs.version }}
 
 env:
   GRADLE_OPTS: -Dkotlin.incremental=false -Dorg.gradle.jvmargs="-Xmx3g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=512m"
