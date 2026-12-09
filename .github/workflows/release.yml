@@ -42,7 +42,7 @@ jobs:
   release:
     name: Release
     needs: deploy
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: write # create the GitHub release and tag
 
@@ -58,31 +58,9 @@ jobs:
           file: ./gradle.properties
           property: VERSION_NAME
 
-      - name: Echo Version
-        run: echo "${{ steps.version-name.outputs.propVal }}"
-
-      - name: Validate Gradle Wrapper
-        uses: gradle/wrapper-validation-action@v1
-
-      - name: Cache gradle
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-${{ hashFiles('*.gradle.kts') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      - name: Cache konan
-        uses: actions/cache@v4
-        with:
-          path: ~/.konan
-          key: ${{ runner.os }}-gradle-${{ hashFiles('*.gradle.kts') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
       - name: Create Release
-      - if: ${{ contains(steps.version-match.outputs.group1, 'SNAPSHOT') == false }}
-        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+        if: ${{ !contains(steps.version-name.outputs.propVal, 'SNAPSHOT') }}
+        run: gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version-name.outputs.propVal }}
