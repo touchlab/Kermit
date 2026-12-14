@@ -19,6 +19,9 @@ external fun consoleWarn(output: String)
 @JsFun("(output) => console.info(output)")
 external fun consoleInfo(output: String)
 
+@JsFun("(output) => console.debug(output)")
+internal external fun consoleDebug(output: String)
+
 @JsFun("(output) => console.log(output)")
 external fun consoleLog(output: String)
 
@@ -35,7 +38,7 @@ internal actual object ConsoleActual : ConsoleIntf {
         consoleInfo(output)
     }
 
-    actual override fun log(output: String) {
-        consoleLog(output)
+    actual override fun debug(output: String) {
+        consoleDebug(output)
     }
 }

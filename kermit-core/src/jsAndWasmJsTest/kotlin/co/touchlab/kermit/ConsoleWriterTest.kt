@@ -19,8 +19,8 @@ class ConsoleWriterTest {
         val collector = ConsoleCollector()
         val consoleWriter = ConsoleWriter(DefaultFormatter, collector)
         consoleWriter.log(Severity.Debug, "Hello", "ATag", null)
-        assertEquals(collector.logs.size, 1)
-        assertEquals(collector.logs[0], "(ATag) Hello")
+        assertEquals(collector.debugs.size, 1)
+        assertEquals(collector.debugs[0], "(ATag) Hello")
     }
 
     @Test
@@ -33,7 +33,7 @@ class ConsoleWriterTest {
         consoleWriter.log(Severity.Warn, "Hello w", "ATag", null)
         consoleWriter.log(Severity.Error, "Hello e", "ATag", null)
         consoleWriter.log(Severity.Assert, "Hello a", "ATag", null)
-        assertEquals(collector.logs.size, 2)
+        assertEquals(collector.debugs.size, 2)
         assertEquals(collector.errors.size, 2)
         assertEquals(collector.warnings.size, 1)
         assertEquals(collector.infos.size, 1)
@@ -44,7 +44,7 @@ class ConsoleCollector : ConsoleIntf {
     val errors = mutableListOf<String>()
     val warnings = mutableListOf<String>()
     val infos = mutableListOf<String>()
-    val logs = mutableListOf<String>()
+    val debugs = mutableListOf<String>()
     override fun error(output: String) {
         errors.add(output)
     }
@@ -57,7 +57,7 @@ class ConsoleCollector : ConsoleIntf {
         infos.add(output)
     }
 
-    override fun log(output: String) {
-        logs.add(output)
+    override fun debug(output: String) {
+        debugs.add(output)
     }
 }

@@ -13,7 +13,7 @@ By default `Kermit` provides default `LogWriter` for each platform
 - `CommonWriter` - Uses println to send logs in Kotlin
 - `LogcatWriter` - Uses LogCat to send logs in Android
 - `OSLogWriter` - Uses os log to send logs in iOS
-- `ConsoleWriter` - Uses console to log in JS
+- `ConsoleWriter` - Uses console to log in JS and Wasm. `Debug` and `Verbose` logs go to `console.debug`, which browser dev tools show under the "Verbose" level
 
 These can be created and passed into the `Logger` object during initialization
 

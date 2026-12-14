@@ -35,7 +35,7 @@ class ConsoleWriter internal constructor(private val messageStringFormatter: Mes
             Severity.Assert, Severity.Error -> console.error(output)
             Severity.Warn -> console.warn(output)
             Severity.Info -> console.info(output)
-            Severity.Debug, Severity.Verbose -> console.log(output)
+            Severity.Debug, Severity.Verbose -> console.debug(output)
         }
     }
 }
@@ -44,12 +44,12 @@ internal interface ConsoleIntf {
     fun error(output: String)
     fun warn(output: String)
     fun info(output: String)
-    fun log(output: String)
+    fun debug(output: String)
 }
 
 internal expect object ConsoleActual : ConsoleIntf {
     override fun error(output: String)
     override fun warn(output: String)
     override fun info(output: String)
-    override fun log(output: String)
+    override fun debug(output: String)
 }
