@@ -123,8 +123,27 @@ kermit {
 ```
 
 Any log call below the configured severity will be removed. So, if you pass `Warn`, warn, error, and assert calls remain
-but info and below are removed. There are some special values: `None` and `All`. `None` is default (removes nothing). `All` removes
+but info and below are removed. There are some special values: `None` and `All`. `None` is default (removes nothing) and `All` removes
 all logging calls.
+
+Since `None` is the default, you only need to set it to override a level configured somewhere else. For example, if a
+shared convention plugin strips below `Info` in every module:
+
+```kotlin
+// build-logic convention plugin, applied to all modules
+kermit {
+    stripBelow = StripSeverity.Info
+}
+```
+
+a module that should keep all of its logging, such as an internal debug menu, can opt back out in its own
+`build.gradle.kts`:
+
+```kotlin
+kermit {
+    stripBelow = StripSeverity.None
+}
+```
 
 The plugin strips the leveled calls (`v`, `d`, `i`, `w`, `e`, `a`) on `Logger`, including the global `Logger` and your own
 `Logger` subclasses. Calls through other APIs, such as `log(severity, ...)` or `kermit-simple`, are not stripped.
