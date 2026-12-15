@@ -80,3 +80,70 @@ fun hello(){
     MyLogger.i { "Hello" }
 }
 ```
+
+## The Kermit Gradle Plugin (Log Stripping)
+
+For some situations, disabling logging is desirable. For example, when building release versions of apps. You can
+disable logging by defining minSeverity on the logging config, but you can also run a compiler plugin and strip out
+logging calls entirely. This avoids the severity check at runtime, and (slightly) reduces binary output size.
+
+The plugin is published to Maven Central, so make sure `mavenCentral()` is in your plugin repositories
+(`settings.gradle.kts`):
+
+```kotlin
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+```
+
+Then apply the plugin in the module that contains your Kermit log calls. Use the same version as your Kermit dependency:
+
+```kotlin
+plugins {
+    id("co.touchlab.kermit") version "{{LATEST_GITHUB_VERSION}}"
+    //etc
+}
+```
+
+If you have multiple modules, you can declare the version once in your root `build.gradle.kts` with
+`id("co.touchlab.kermit") version "{{LATEST_GITHUB_VERSION}}" apply false`, then apply `id("co.touchlab.kermit")`
+without a version in each module.
+
+By default, running the plugin does nothing. You should configure the plugin with a severity:
+
+```kotlin
+import co.touchlab.kermit.gradle.StripSeverity
+
+kermit {
+    stripBelow = StripSeverity.Warn
+}
+```
+
+Any log call below the configured severity will be removed. So, if you pass `Warn`, warn, error, and assert calls remain
+but info and below are removed. There are some special values: `None` and `All`. `None` is default (removes nothing). `All` removes
+all logging calls.
+
+The plugin strips the leveled calls (`v`, `d`, `i`, `w`, `e`, `a`) on `Logger`, including the global `Logger` and your own
+`Logger` subclasses. Calls through other APIs, such as `log(severity, ...)` or `kermit-simple`, are not stripped.
+
+In our production applications, we generally send error and warning level throwables to remote crash reporters, info level
+is tracked in "breadcrumbs" for remote crash reporters. Debug and verbose are local-only. Sticking to that pattern, you could
+configure your build as follows:
+
+```kotlin
+val releaseBuild: String by project
+
+kermit {
+    if (releaseBuild.toBoolean()) {
+        stripBelow = StripSeverity.Info
+    }
+}
+```
+
+Add `releaseBuild=false` to `gradle.properties`, then pass in an override when building a release version
+(`./gradlew build -PreleaseBuild=true`).
+
+See the [sample-production](https://github.com/touchlab/Kermit/tree/main/samples/sample-production) sample for a working setup.

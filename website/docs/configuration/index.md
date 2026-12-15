@@ -15,3 +15,7 @@ Logger setup includes various topics, including static vs mutable, and adding no
 ## [Non-Kotlin Environments](NON_KOTLIN)
 
 Kermit's API is designed to be Kotlin-friendly. That includes methods with default parameters. To call Kermit from other environments, for example Swift, you'll probably want to add and export `kermit-simple`.
+
+## [Kermit Gradle Plugin (Log Stripping)](LOGGER_SETUP#the-kermit-gradle-plugin-log-stripping)
+
+The `co.touchlab.kermit` Gradle plugin strips log calls below a configured severity at compile time, for example to remove debug and verbose logging from release builds.

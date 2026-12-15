@@ -21,7 +21,7 @@ For how to *use* the library as a consumer (API examples, which artifact to depe
 
 Dependency chain: `kermit-core` ← `kermit` ← `kermit-simple`. Extensions depend on `kermit-core` (crashlytics, bugsnag) or `kermit` (koin, ktor, coil). `kermit-io` and `kermit-test` depend on `kermit-core`.
 
-`plugin/` (compiler/gradle plugins) is currently disabled — commented out in `settings.gradle.kts`. `TEMP_OVERVIEW.md` is an informal legacy overview; some examples in it use outdated parameter names — trust the source, not that doc.
+`plugin/` holds the "Chisel" log-stripping plugins, built and published with the library: `kermit-gradle-plugin` (Gradle plugin id `co.touchlab.kermit`, `kermit { stripBelow = StripSeverity.X }` extension) and `kermit-ir-plugin` (the K2 compiler plugin that removes leveled `Logger` calls below the threshold). User docs: `website/docs/configuration/LOGGER_SETUP.md`. `TEMP_OVERVIEW.md` is an informal legacy overview; some examples in it use outdated parameter names — trust the source, not that doc.
 
 ## Build & test
 
