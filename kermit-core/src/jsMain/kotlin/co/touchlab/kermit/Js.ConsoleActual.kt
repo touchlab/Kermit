@@ -24,7 +24,8 @@ internal actual object ConsoleActual : ConsoleIntf {
         console.info(output)
     }
 
-    actual override fun log(output: String) {
-        console.log(output)
+    actual override fun debug(output: String) {
+        // kotlin.js.Console only declares debug() from Kotlin 2.5.0.
+        console.asDynamic().debug(output)
     }
 }
