@@ -63,7 +63,7 @@ logger.d { "Login started" }
 
 ### Custom log writers
 
-Subclass `LogWriter` and implement `log(severity, message, tag, throwable)`; optionally override `isLoggable`. Use `MessageStringFormatter` (`DefaultFormatter`, `NoTagFormatter`, `SimpleFormatter`, or your own) for consistent formatting. Wrap any writer with `.chunked()` if the destination truncates long messages (default limit matches Logcat's ~4000 chars).
+Subclass `LogWriter` and implement `log(severity, message, tag, throwable)`; optionally override `isLoggable`. Use `MessageStringFormatter` (`DefaultFormatter`, `NoTagFormatter`, `SimpleFormatter`, `NoThrowableFormatter`, or your own) for consistent formatting; call `formatMessage(severity, tag, message, throwable)` so the stack trace lands in the same entry as the message. Override `formatThrowable` to customize how throwables are written (`NoThrowableFormatter` omits them). Wrap any writer with `.chunked()` if the destination truncates long messages (default limit matches Logcat's ~4000 chars).
 
 ## Module purposes and usage notes
 

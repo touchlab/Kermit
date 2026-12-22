@@ -48,7 +48,7 @@ Logger.w(tag = "ATag") { "A Log Message" }
 
 :::info
 
-You *can* use `MessageStringFormatter` to implement custom message strings. Maybe, say, add a special date format to each line. However, Kermit uses them to manage Severity and Tag for systems that don't natively support those constructs. Note: the Android `LogcatWriter` does not currently use a `MessageStringFormatter`. You would need to create a custom implementation to support that.
+You *can* use `MessageStringFormatter` to implement custom message strings. Maybe, say, add a special date format to each line. However, Kermit uses them to manage Severity and Tag for systems that don't natively support those constructs. Note: the Android `LogcatWriter` passes `null` severity and tag to its `MessageStringFormatter`, because Logcat carries both natively, and hands the `Throwable` to Logcat directly (see [Throwables](#throwables)).
 
 :::
 
@@ -67,6 +67,18 @@ Tags are really an Android convention. Other platforms can feel cluttered with t
 ### `SimpleLogFormatter`
 
 This formatter skips tags and severity. It just prints the message.
+
+### `NoThrowableFormatter`
+
+Same output as `DefaultFormatter`, but never includes the `Throwable` stack trace in the message.
+
+## Throwables
+
+When a log call includes a `Throwable`, the formatter appends its stack trace to the message on a new line, so the message and the stack trace are written as a single log entry. Override `formatThrowable` to change how the `Throwable` is written, or return an empty string to omit it.
+
+Some writers hand the `Throwable` to their native API instead, so `formatThrowable` and `NoThrowableFormatter` have no effect on them:
+* `LogcatWriter` (Android) passes it to `Log.e(tag, message, throwable)` and the other `Log` functions.
+* The [Crashlytics](../crashreporting/CRASHLYTICS.md) and [Bugsnag](../crashreporting/BUGSNAG.md) writers report it to their services as a handled exception.
 
 ## Configuration
 

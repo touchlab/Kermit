@@ -10,21 +10,22 @@
 
 package co.touchlab.kermit
 
-import platform.darwin.os_log_type_t
-
 /**
- * Development-focused LogWriter. Will write a colored emoji according to Severity, and write the Throwable stack trace
- * to println rather than oslog, as oslog will cut off long strings.
+ * Development-focused LogWriter. Will write a colored emoji according to Severity. The Throwable stack trace is written
+ * to OSLog in the same entry as the message, so very long stack traces may be truncated by OSLog (roughly 1 KB per entry).
+ * To shorten or omit the stack trace, pass a [MessageStringFormatter] that overrides
+ * [MessageStringFormatter.formatThrowable], or [NoThrowableFormatter].
  */
 open class XcodeSeverityWriter(private val messageStringFormatter: MessageStringFormatter = DefaultFormatter) :
     OSLogWriter(messageStringFormatter) {
+    // Overrides the legacy overload, like OSLogWriter subclasses written before the Throwable overload, so subclass
+    // overrides of either overload keep working. OSLogWriter appends the throwable to this result.
+    @Deprecated(
+        "Override formatMessage(severity, tag, message, throwable) instead. Existing overrides are still used, and the " +
+            "throwable is appended after them. This overload will be removed in a future release.",
+    )
     override fun formatMessage(severity: Severity, tag: Tag, message: Message): String =
-        "${emojiPrefix(severity)} ${messageStringFormatter.formatMessage(null, tag, message)}"
-
-    override fun logThrowable(osLogSeverity: os_log_type_t, throwable: Throwable) {
-        // oslog cuts off longer strings, so for local development, println is more useful
-        println(throwable.stackTraceToString())
-    }
+        "${emojiPrefix(severity)} ${messageStringFormatter.formatMessage(null, tag, message, null)}"
 
     // If this looks familiar, yes, it came directly from Napier :) https://github.com/AAkira/Napier#darwinios-macos-watchos-tvosintelapple-silicon
     open fun emojiPrefix(severity: Severity): String = when (severity) {

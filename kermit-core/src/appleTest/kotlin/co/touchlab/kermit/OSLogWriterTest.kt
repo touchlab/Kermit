@@ -22,6 +22,75 @@ class OSLogWriterTest {
         assertEquals(collector.logs.size, 1)
         assertEquals(collector.logs[0].message, "(ATag) Hello")
     }
+
+    @Test
+    fun throwableIsLoggedInSameEntry() {
+        val collector = DarwinLoggerCollector()
+        val osLogWriter = OSLogWriter(DefaultFormatter, collector)
+        val throwable = RuntimeException("Boom")
+        osLogWriter.log(Severity.Error, "Hello", "ATag", throwable)
+        assertEquals(1, collector.logs.size)
+        assertEquals("(ATag) Hello\n${throwable.stackTraceToString()}", collector.logs[0].message)
+    }
+
+    @Test
+    fun legacyCallLogOverrideIsStillCalled() {
+        val collector = DarwinLoggerCollector()
+        val calls = mutableListOf<String>()
+        val osLogWriter = object : OSLogWriter(DefaultFormatter, collector) {
+            @Deprecated("Testing the legacy overload")
+            override fun callLog(severity: Severity, message: String, throwable: Throwable?) {
+                calls.add(message)
+                @Suppress("DEPRECATION")
+                super.callLog(severity, message, throwable)
+            }
+        }
+        osLogWriter.log(Severity.Info, "Hello", "ATag", null)
+        assertEquals(listOf("(ATag) Hello"), calls)
+        assertEquals(1, collector.logs.size)
+    }
+
+    @Test
+    fun legacyFormatMessageOverrideIsStillUsed() {
+        val collector = DarwinLoggerCollector()
+        val osLogWriter = object : OSLogWriter(DefaultFormatter, collector) {
+            @Deprecated("Testing the legacy overload")
+            override fun formatMessage(severity: Severity, tag: Tag, message: Message): String = "legacy ${message.message}"
+        }
+        val throwable = RuntimeException("Boom")
+        osLogWriter.log(Severity.Error, "Hello", "ATag", throwable)
+        assertEquals(1, collector.logs.size)
+        assertEquals("legacy Hello\n${throwable.stackTraceToString()}", collector.logs[0].message)
+    }
+
+    @Test
+    fun xcodeSeverityWriterLogsEmojiMessageAndThrowableInSameEntry() {
+        val entries = mutableListOf<String>()
+        val writer = object : XcodeSeverityWriter() {
+            override fun callLog(severity: Severity, message: String) {
+                entries.add(message)
+            }
+        }
+        val throwable = RuntimeException("Boom")
+        writer.log(Severity.Error, "Hello", "ATag", throwable)
+        assertEquals(listOf("🔴 (ATag) Hello\n${throwable.stackTraceToString()}"), entries)
+    }
+
+    @Test
+    fun xcodeSeverityWriterLegacyFormatMessageOverrideIsStillUsed() {
+        val entries = mutableListOf<String>()
+        val writer = object : XcodeSeverityWriter() {
+            @Deprecated("Testing the legacy overload")
+            override fun formatMessage(severity: Severity, tag: Tag, message: Message): String = "legacy ${message.message}"
+
+            override fun callLog(severity: Severity, message: String) {
+                entries.add(message)
+            }
+        }
+        val throwable = RuntimeException("Boom")
+        writer.log(Severity.Error, "Hello", "ATag", throwable)
+        assertEquals(listOf("legacy Hello\n${throwable.stackTraceToString()}"), entries)
+    }
 }
 
 class DarwinLoggerCollector : DarwinLogger {

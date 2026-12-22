@@ -20,18 +20,58 @@ import kotlin.jvm.JvmInline
 interface MessageStringFormatter {
     fun formatSeverity(severity: Severity) = "$severity:"
     fun formatTag(tag: Tag) = "(${tag.tag})"
+
+    /**
+     * Formats the [Throwable] attached to a log call. The result is appended to the formatted message on a new line, so the
+     * message and its stack trace are written as a single log entry. Return an empty string to omit the throwable.
+     *
+     * Writers that hand the throwable to a native API instead (`LogcatWriter`, and the Crashlytics and Bugsnag writers,
+     * which report it to their services) pass `null` as the throwable, so this function is not used by them.
+     */
+    fun formatThrowable(throwable: Throwable) = throwable.stackTraceToString()
+
+    @Deprecated(
+        "Override or call the formatMessage overload that takes a Throwable, so the message and the throwable are formatted " +
+            "as a single entry. This overload will be removed in a future release.",
+    )
     fun formatMessage(severity: Severity?, tag: Tag?, message: Message): String {
         // Optimize for Android
         if (severity == null && tag == null) {
             return message.message
         }
 
-        val sb = StringBuilder()
-        if (severity != null) sb.append(formatSeverity(severity)).append(" ")
-        if (tag != null && tag.tag.isNotEmpty()) sb.append(formatTag(tag)).append(" ")
-        sb.append(message.message)
+        return buildString {
+            if (severity != null) {
+                val formattedSeverity = formatSeverity(severity)
+                if (formattedSeverity.isNotEmpty()) append(formattedSeverity).append(" ")
+            }
 
-        return sb.toString()
+            if (tag != null && tag.tag.isNotEmpty()) {
+                val formattedTag = formatTag(tag)
+                if (formattedTag.isNotEmpty()) append(formattedTag).append(" ")
+            }
+
+            append(message.message)
+        }
+    }
+
+    /**
+     * Formats a log entry. By default, this is the severity, tag, and message, followed by [formatThrowable] on a new line
+     * when a [throwable] is present.
+     *
+     * Log writers should call this overload. Formatters that only override it are not used by writers that still call
+     * the deprecated overload without a throwable.
+     */
+    fun formatMessage(severity: Severity?, tag: Tag?, message: Message, throwable: Throwable?): String {
+        // Delegates to the legacy overload so formatters that only override it keep working.
+        @Suppress("DEPRECATION")
+        val formattedMessage = formatMessage(severity, tag, message)
+        if (throwable == null) return formattedMessage
+
+        val formattedThrowable = formatThrowable(throwable)
+        if (formattedThrowable.isEmpty()) return formattedMessage
+
+        return "$formattedMessage\n$formattedThrowable"
     }
 }
 
@@ -55,7 +95,8 @@ object DefaultFormatter : MessageStringFormatter
  */
 object NoTagFormatter : MessageStringFormatter {
     override fun formatTag(tag: Tag): String = ""
-    override fun formatMessage(severity: Severity?, tag: Tag?, message: Message): String = super.formatMessage(severity, null, message)
+    override fun formatMessage(severity: Severity?, tag: Tag?, message: Message, throwable: Throwable?): String =
+        super.formatMessage(severity, null, message, throwable)
 }
 
 /**
@@ -63,5 +104,23 @@ object NoTagFormatter : MessageStringFormatter {
  */
 object SimpleFormatter : MessageStringFormatter {
     override fun formatTag(tag: Tag): String = ""
+
+    @Deprecated(
+        "Override or call the formatMessage overload that takes a Throwable, so the message and the throwable are formatted " +
+            "as a single entry. This overload will be removed in a future release.",
+    )
     override fun formatMessage(severity: Severity?, tag: Tag?, message: Message): String = message.message
+
+    override fun formatMessage(severity: Severity?, tag: Tag?, message: Message, throwable: Throwable?): String =
+        super.formatMessage(null, null, message, throwable)
+}
+
+/**
+ * Same output as [DefaultFormatter], but never includes the [Throwable]'s stack trace in the formatted message.
+ *
+ * Has no effect on writers that hand the throwable to a native API (`LogcatWriter`, Crashlytics, Bugsnag); see
+ * [MessageStringFormatter.formatThrowable].
+ */
+object NoThrowableFormatter : MessageStringFormatter {
+    override fun formatThrowable(throwable: Throwable): String = ""
 }
